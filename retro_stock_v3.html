@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIN STOCK MARKET — Simulator v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ==============================
+       RETRO_OS DESIGN SYSTEM v1.0
+    ============================== */
+    :root {
+      --system-gray: #B0B7C4;
+      --paper-white: #F5F5F0;
+      --accent-blue: #007BFF;
+      --alert-red: #DC3545;
+      --alert-green: #28A745;
+      --bg-dark: #1a1f2e;
+      --bg-panel: #d4d8e0;
+      --bg-panel-dark: #c0c5cf;
+      --border-light: #ffffff;
+      --border-dark: #666;
+      --border-mid: #888ea0;
+      --text-dark: #1a1f2e;
+      --text-muted: #555e70;
+    }
+
+    /* ===== LIGHT THEME (default) ===== */
+    :root {
+      --theme-bg-outer: #1a1f2e;
+      --theme-panel: var(--bg-panel);
+      --theme-panel-dark: var(--bg-panel-dark);
+      --theme-text: var(--text-dark);
+      --theme-text-muted: var(--text-muted);
+      --theme-border-light: #ffffff;
+      --theme-border-dark: #555;
+      --theme-chart-bg: #0d1117;
+      --theme-dbox-bg: #0d1117;
+      --theme-input-bg: #fff;
+      --theme-input-text: var(--text-dark);
+      --theme-stat-border: rgba(0,0,0,0.15);
+      --theme-holdings-hover: rgba(0,123,255,0.08);
+      --theme-newsitem-bg: rgba(0,0,0,0.04);
+      --theme-oitem-bg: rgba(0,0,0,0.04);
+    }
+
+    /* ===== DARK THEME ===== */
+    body.dark-mode {
+      --bg-panel: #2a2f3e;
+      --bg-panel-dark: #1e2330;
+      --text-dark: #e0e4ef;
+      --text-muted: #8892a4;
+      --theme-bg-outer: #0a0d14;
+      --theme-panel: #2a2f3e;
+      --theme-panel-dark: #1e2330;
+      --theme-text: #e0e4ef;
+      --theme-text-muted: #8892a4;
+      --theme-border-light: #444;
+      --theme-border-dark: #111;
+      --theme-chart-bg: #0d1117;
+      --theme-dbox-bg: #0d1117;
+      --theme-input-bg: #1a2030;
+      --theme-input-text: #e0e4ef;
+      --theme-stat-border: rgba(255,255,255,0.07);
+      --theme-holdings-hover: rgba(0,123,255,0.15);
+      --theme-newsitem-bg: rgba(255,255,255,0.04);
+      --theme-oitem-bg: rgba(255,255,255,0.04);
+    }
+
+    body.dark-mode .win {
+      border-top-color: var(--theme-border-light);
+      border-left-color: var(--theme-border-light);
+      border-right-color: var(--theme-border-dark);
+      border-bottom-color: var(--theme-border-dark);
+    }
+    body.dark-mode .r-input {
+      background: var(--theme-input-bg) !important;
+      color: var(--theme-input-text) !important;
+      border-color: #333 !important;
+    }
+    body.dark-mode .stat-row { border-color: var(--theme-stat-border); }
+    body.dark-mode .h-table td { border-color: var(--theme-stat-border); }
+    body.dark-mode .n-item, body.dark-mode .o-item { background: var(--theme-newsitem-bg); }
+    body.dark-mode .toast { border-top-color: #444; border-left-color: #444; border-right-color: #111; border-bottom-color: #111; }
+    body.dark-mode .taskbar { border-top-color: #444; border-left-color: #444; border-right-color: #111; border-bottom-color: #111; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      background: var(--theme-bg-outer, var(--bg-dark));
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,123,255,0.025) 2px, rgba(0,123,255,0.025) 4px);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-blue); }
+
+    /* ===== WINDOW COMPONENT ===== */
+    .win {
+      background: var(--bg-panel);
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #555;
+      border-bottom: 2px solid #555;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    }
+    .win-hdr {
+      background: var(--accent-blue);
+      color: #fff;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .win-hdr-title { display: flex; align-items: center; gap: 6px; }
+    .win-ctrls { display: flex; gap: 2px; }
+    .wbtn {
+      width: 16px; height: 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid #fff; border-left: 1px solid #fff;
+      border-right: 1px solid #555; border-bottom: 1px solid #555;
+      cursor: pointer; font-size: 9px; color: var(--text-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-family: inherit;
+    }
+    .wbtn:hover { background: var(--system-gray); }
+    .wbtn.cls:hover { background: var(--alert-red); color: #fff; }
+    .win-body { padding: 8px; flex: 1; overflow: auto; }
+
+    /* ===== LAYOUT ===== */
+    .desktop { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 100vh; }
+
+    /* TASKBAR */
+    .taskbar {
+      background: var(--bg-panel);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #555; border-bottom: 2px solid #555;
+      padding: 5px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+      flex-shrink: 0;
+    }
+    .tb-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px; color: var(--accent-blue);
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    }
+    .tb-right { display: flex; align-items: center; gap: 12px; font-size: 11px; }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--alert-green);
+      margin-right: 4px; animation: blink 1.5s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .tb-clock { font-family: 'VT323', monospace; font-size: 20px; color: var(--text-dark); min-width: 75px; text-align: right; }
+
+    /* TICKER */
+    .ticker-bar {
+      background: #0d1117; border: 1px solid var(--accent-blue);
+      overflow: hidden; padding: 3px 0; flex-shrink: 0;
+    }
+    .ticker-track {
+      display: flex; gap: 0;
+      animation: tick-scroll 50s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes tick-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .t-item { padding: 0 18px; border-right: 1px solid rgba(0,123,255,0.3); font-family: 'VT323', monospace; font-size: 17px; }
+    .t-sym { color: var(--accent-blue); }
+    .t-px  { color: var(--paper-white); }
+    .up    { color: var(--alert-green) !important; }
+    .dn    { color: var(--alert-red) !important; }
+
+    /* MAIN 3-COL GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 265px 1fr 270px;
+      gap: 8px;
+      flex: 1;
+    }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ===== STOCK LIST ===== */
+    .s-list { list-style: none; display: flex; flex-direction: column; gap: 1px; }
+    .s-item {
+      padding: 5px 7px; cursor: pointer;
+      border: 1px solid transparent;
+      display: grid; grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto; gap: 1px 4px;
+      transition: background 0.1s;
+    }
+    .s-item:hover { background: rgba(0,123,255,0.12); border-color: var(--accent-blue); }
+    .s-item.active { background: var(--accent-blue); color: #fff; }
+    .s-sym { font-size: 12px; font-weight: bold; letter-spacing: 1px; }
+    .s-name { font-size: 9px; color: var(--text-muted); grid-column: 1; }
+    .s-item.active .s-name { color: rgba(255,255,255,0.75); }
+    .s-pricecol { grid-row: 1/3; text-align: right; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .s-p { font-size: 11px; }
+    .s-c { font-size: 10px; }
+    .s-item.active .up { color: #7dff9e; }
+    .s-item.active .dn { color: #ff9a9a; }
+
+    /* ===== CHART AREA ===== */
+    .chart-box {
+      position: relative; background: #0d1117;
+      border: 1px solid rgba(0,123,255,0.3);
+      height: 220px; flex-shrink: 0;
+    }
+    .chart-box canvas { display: block; width: 100% !important; height: 100% !important; }
+    .chart-label {
+      position: absolute; top: 8px; left: 10px; pointer-events: none;
+      font-family: 'VT323', monospace; font-size: 26px;
+      color: rgba(0,123,255,0.5);
+    }
+
+    /* ===== DETAIL GRID ===== */
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .d-box { background: #0d1117; border: 1px solid rgba(0,123,255,0.2); padding: 7px; }
+    .d-box.wide { grid-column: 1 / -1; display: flex; gap: 28px; align-items: baseline; }
+    .d-label { font-size: 9px; color: var(--system-gray); letter-spacing: 1px; margin-bottom: 2px; }
+    .d-val { font-family: 'VT323', monospace; font-size: 19px; color: var(--paper-white); }
+    .d-val.big { font-size: 28px; }
+
+    /* ===== TRADE PANEL ===== */
+    .trade-bar {
+      background: var(--bg-panel-dark);
+      border-top: 1px solid #aaa; border-left: 1px solid #aaa;
+      border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+      padding: 8px; display: grid;
+      grid-template-columns: 1fr 1fr 100px 100px;
+      gap: 8px; align-items: end;
+    }
+    .trade-label { font-size: 9px; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 3px; }
+    .r-input {
+      width: 100%; background: #fff;
+      border-top: 1px solid #777; border-left: 1px solid #777;
+      border-right: 1px solid #ddd; border-bottom: 1px solid #ddd;
+      padding: 5px 7px; font-family: 'Share Tech Mono', monospace;
+      font-size: 12px; color: var(--text-dark); outline: none;
+    }
+    .r-input:focus { outline: 2px solid var(--accent-blue); }
+    .btn-buy, .btn-sell {
+      padding: 7px 0; font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; letter-spacing: 1px; cursor: pointer;
+      border: 2px solid; color: #fff; width: 100%;
+    }
+    .btn-buy {
+      background: var(--accent-blue);
+      border-top-color: #5db8ff; border-left-color: #5db8ff;
+      border-right-color: #003d80; border-bottom-color: #003d80;
+    }
+    .btn-sell {
+      background: var(--alert-red);
+      border-top-color: #ff7070; border-left-color: #ff7070;
+      border-right-color: #7a000e; border-bottom-color: #7a000e;
+    }
+    .btn-buy:hover, .btn-sell:hover { filter: brightness(1.1); }
+    .btn-buy:active { border-top-color: #003d80; border-left-color: #003d80; border-right-color: #5db8ff; border-bottom-color: #5db8ff; }
+    .btn-sell:active { border-top-color: #7a000e; border-left-color: #7a000e; border-right-color: #ff7070; border-bottom-color: #ff7070; }
+
+    /* ===== PORTFOLIO ===== */
+    .port-summary {
+      background: #0d1117; border: 1px solid rgba(0,123,255,0.3);
+      padding: 10px; margin-bottom: 8px;
+    }
+    .port-lbl { font-size: 9px; color: var(--system-gray); letter-spacing: 1px; }
+    .port-total { font-family: 'VT323', monospace; font-size: 30px; color: var(--paper-white); line-height: 1.1; }
+    .port-pnl { font-family: 'VT323', monospace; font-size: 18px; }
+    .pbar-wrap { display: flex; gap: 3px; margin-top: 8px; height: 6px; }
+    .pbar-cash { background: var(--accent-blue); height: 100%; transition: width 0.4s; }
+    .pbar-inv  { background: var(--alert-green); height: 100%; transition: width 0.4s; }
+    .pbar-leg  { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Holdings */
+    .h-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    .h-table th { font-size: 9px; letter-spacing: 1px; color: var(--text-muted); border-bottom: 1px solid var(--border-mid); padding: 3px 4px; text-align: left; }
+    .h-table td { padding: 5px 4px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .h-table tr:hover td { background: rgba(0,123,255,0.08); cursor: pointer; }
+
+    /* Stats */
+    .stat-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(0,0,0,0.15); font-size: 11px; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-lbl { font-size: 9px; letter-spacing: 1px; color: var(--text-muted); }
+
+    /* Rules card */
+    .rules-card { border: 1px solid rgba(0,123,255,0.3); padding: 8px; background: #0d1117; margin-top: 10px; }
+    .rules-card .rc-hdr { font-size: 9px; color: var(--system-gray); letter-spacing: 1px; margin-bottom: 5px; }
+    .rules-card ul { padding-left: 14px; font-size: 10px; color: var(--paper-white); line-height: 1.9; }
+
+    /* ORDER LOG */
+    .o-list { list-style: none; max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+    .o-item {
+      font-size: 10px; padding: 4px 7px;
+      border-left: 3px solid var(--system-gray);
+      background: rgba(0,0,0,0.04);
+      display: flex; justify-content: space-between;
+    }
+    .o-item.buy { border-left-color: var(--accent-blue); }
+    .o-item.sell { border-left-color: var(--alert-red); }
+    .o-time { color: var(--text-muted); }
+
+    /* NEWS */
+    .n-item {
+      font-size: 10px; padding: 4px 6px;
+      border-left: 3px solid var(--accent-blue);
+      background: rgba(0,0,0,0.04); margin-bottom: 3px;
+      display: flex; justify-content: space-between; gap: 6px;
+    }
+    .n-time { color: var(--text-muted); font-size: 9px; flex-shrink: 0; }
+    .n-scroll { max-height: 175px; overflow-y: auto; }
+
+    /* TOAST */
+    #toasts { position: fixed; top: 56px; right: 12px; z-index: 9999; display: flex; flex-direction: column; gap: 5px; }
+    .toast { background: var(--bg-panel); border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #555; border-bottom: 2px solid #555; min-width: 230px; box-shadow: 3px 3px 10px rgba(0,0,0,0.7); animation: tslide 0.2s ease; overflow: hidden; }
+    .t-hdr { padding: 3px 8px; font-size: 10px; letter-spacing: 1px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .t-hdr.ok  { background: var(--alert-green); }
+    .t-hdr.err { background: var(--alert-red); }
+    .t-hdr.inf { background: var(--accent-blue); }
+    .t-body { padding: 6px 9px; font-size: 11px; }
+    .t-close { cursor: pointer; font-size: 11px; }
+    @keyframes tslide { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+    /* MODAL */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-bg.show { display: flex; }
+    .modal-win { background: var(--bg-panel); border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #555; border-bottom: 2px solid #555; width: 340px; box-shadow: 4px 4px 20px rgba(0,0,0,0.9); }
+    .modal-body { padding: 20px; text-align: center; font-size: 12px; line-height: 1.8; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+
+    /* MISC */
+    .sep { color: var(--text-muted); margin: 0 2px; }
+    .empty-msg { text-align: center; color: #999; font-size: 10px; padding: 14px; }
+
+    /* RETRO SELECT */
+    select.r-input { cursor: pointer; }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle {
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      font-size: 10px; letter-spacing: 1px; user-select: none;
+    }
+    .toggle-track {
+      width: 36px; height: 16px; background: #555;
+      border-top: 1px solid #333; border-left: 1px solid #333;
+      border-right: 1px solid #aaa; border-bottom: 1px solid #aaa;
+      position: relative; cursor: pointer; transition: background 0.2s;
+    }
+    .toggle-track.on { background: var(--accent-blue); }
+    .toggle-thumb {
+      position: absolute; top: 2px; left: 2px;
+      width: 12px; height: 12px; background: var(--paper-white);
+      border-top: 1px solid #fff; border-left: 1px solid #fff;
+      border-right: 1px solid #aaa; border-bottom: 1px solid #aaa;
+      transition: left 0.15s;
+    }
+    .toggle-track.on .toggle-thumb { left: 22px; }
+
+    /* ===== NAV LINKS in taskbar ===== */
+    .tb-nav { display: flex; gap: 6px; }
+    .tb-nav-btn {
+      padding: 3px 9px; font-family: 'Share Tech Mono', monospace;
+      font-size: 9px; letter-spacing: 1px; cursor: pointer;
+      background: var(--bg-panel); color: var(--text-dark);
+      border-top: 1px solid #fff; border-left: 1px solid #fff;
+      border-right: 1px solid #555; border-bottom: 1px solid #555;
+    }
+    .tb-nav-btn:hover { background: var(--accent-blue); color: #fff; }
+    .tb-nav-btn.active { background: var(--accent-blue); color: #fff; }
+
+    /* ===== PAGE SYSTEM ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== AUTH PAGE ===== */
+    .auth-page {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 20px;
+      background: var(--bg-dark);
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,123,255,0.025) 2px, rgba(0,123,255,0.025) 4px);
+    }
+    .auth-container { width: 100%; max-width: 480px; }
+
+    .coin-anim-wrap {
+      text-align: center; margin-bottom: 24px;
+    }
+    .coin-svg { width: 80px; height: 80px; animation: coinFlip 2s infinite ease-in-out; }
+    @keyframes coinFlip {
+      0%   { transform: rotateY(0deg) scale(1); }
+      40%  { transform: rotateY(90deg) scale(0.6); }
+      50%  { transform: rotateY(90deg) scale(0.6); }
+      90%  { transform: rotateY(0deg) scale(1); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+    .coin-logo-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px; color: var(--accent-blue); letter-spacing: 2px;
+      margin-top: 10px; text-shadow: 0 0 10px rgba(0,123,255,0.5);
+    }
+    .coin-tagline {
+      font-size: 10px; color: var(--system-gray); letter-spacing: 1px; margin-top: 4px;
+    }
+
+    .auth-tabs { display: flex; margin-bottom: -2px; }
+    .auth-tab {
+      flex: 1; padding: 8px; text-align: center;
+      font-size: 10px; letter-spacing: 1px; cursor: pointer;
+      background: var(--bg-panel-dark); color: var(--text-muted);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #555;
+    }
+    .auth-tab:last-child { border-right: 2px solid #555; }
+    .auth-tab.active {
+      background: var(--bg-panel); color: var(--accent-blue);
+      border-bottom: 2px solid var(--bg-panel);
+    }
+
+    .auth-win {
+      background: var(--bg-panel);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #555; border-bottom: 2px solid #555;
+      box-shadow: 4px 4px 20px rgba(0,0,0,0.8);
+    }
+    .auth-win-hdr {
+      background: var(--accent-blue); color: #fff;
+      padding: 5px 10px; font-size: 11px; letter-spacing: 1px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .auth-body { padding: 20px; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 9px; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary-full {
+      width: 100%; padding: 9px; font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; letter-spacing: 2px; cursor: pointer; color: #fff;
+      background: var(--accent-blue); border: 2px solid;
+      border-top-color: #5db8ff; border-left-color: #5db8ff;
+      border-right-color: #003d80; border-bottom-color: #003d80;
+      margin-top: 6px;
+    }
+    .btn-primary-full:hover { filter: brightness(1.1); }
+    .btn-primary-full:active {
+      border-top-color: #003d80; border-left-color: #003d80;
+      border-right-color: #5db8ff; border-bottom-color: #5db8ff;
+    }
+
+    .auth-divider {
+      text-align: center; font-size: 9px; color: var(--text-muted);
+      letter-spacing: 2px; margin: 14px 0; position: relative;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; position: absolute; top: 50%; width: 40%; height: 1px;
+      background: var(--system-gray);
+    }
+    .auth-divider::before { left: 0; }
+    .auth-divider::after { right: 0; }
+
+    .social-btn {
+      width: 100%; padding: 7px; font-family: 'Share Tech Mono', monospace;
+      font-size: 10px; letter-spacing: 1px; cursor: pointer;
+      background: var(--bg-panel-dark); color: var(--text-dark);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #555; border-bottom: 2px solid #555;
+      margin-bottom: 6px;
+    }
+    .social-btn:hover { background: var(--system-gray); }
+
+    .auth-footer { text-align: center; font-size: 9px; color: var(--text-muted); margin-top: 12px; }
+    .auth-link { color: var(--accent-blue); cursor: pointer; text-decoration: underline; }
+
+    /* ===== PROFILE PAGE ===== */
+    .profile-page { padding: 10px; }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+    .profile-left { display: flex; flex-direction: column; gap: 8px; }
+    .profile-right { display: flex; flex-direction: column; gap: 8px; }
+    .profile-full { grid-column: 1 / -1; }
+
+    /* Photo Upload */
+    .avatar-area {
+      text-align: center; padding: 16px 8px;
+    }
+    .avatar-ring {
+      width: 90px; height: 90px; margin: 0 auto 10px;
+      border: 2px solid var(--accent-blue);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #555, 2px 2px 8px rgba(0,0,0,0.5);
+      overflow: hidden; cursor: pointer; position: relative;
+      background: #0d1117;
+    }
+    .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-overlay {
+      position: absolute; inset: 0; background: rgba(0,123,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: #fff; letter-spacing: 1px; opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .avatar-ring:hover .avatar-overlay { opacity: 1; }
+    .avatar-placeholder {
+      font-family: 'VT323', monospace; font-size: 36px;
+      color: var(--accent-blue); line-height: 90px;
+    }
+    .avatar-name { font-family: 'VT323', monospace; font-size: 22px; color: var(--text-dark); }
+    .avatar-handle { font-size: 9px; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+    .risk-badge {
+      display: inline-block; margin-top: 8px; padding: 3px 10px;
+      font-size: 9px; letter-spacing: 2px; border: 1px solid var(--accent-blue);
+      color: var(--accent-blue); background: rgba(0,123,255,0.1);
+    }
+
+    /* Portfolio Summary */
+    .pf-metric { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.12); font-size: 11px; }
+    .pf-metric:last-child { border-bottom: none; }
+    .pf-metric-label { font-size: 9px; color: var(--text-muted); letter-spacing: 1px; }
+
+    /* Donut Chart */
+    .donut-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 10px; }
+    .donut-wrap svg { width: 100%; height: 100%; }
+    .donut-label-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: 'VT323', monospace; font-size: 18px; color: var(--paper-white);
+    }
+    .donut-legend { display: flex; flex-direction: column; gap: 4px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 9px; }
+    .legend-dot { width: 10px; height: 10px; flex-shrink: 0; }
+
+    /* Watchlist */
+    .wl-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+    .wl-tab {
+      padding: 3px 10px; font-size: 9px; letter-spacing: 1px; cursor: pointer;
+      background: var(--bg-panel-dark); color: var(--text-muted);
+      border-top: 1px solid #fff; border-left: 1px solid #fff;
+      border-right: 1px solid #555; border-bottom: 1px solid #555;
+    }
+    .wl-tab.active { background: var(--accent-blue); color: #fff; }
+    .wl-row {
+      display: grid; grid-template-columns: 60px 1fr 70px 60px 24px;
+      gap: 4px; align-items: center; padding: 5px 4px;
+      border-bottom: 1px solid rgba(0,0,0,0.08); font-size: 10px; cursor: pointer;
+    }
+    .wl-row:hover { background: rgba(0,123,255,0.08); }
+    .wl-sym { font-size: 11px; font-weight: bold; color: var(--accent-blue); }
+    .wl-ind { font-size: 8px; color: var(--system-gray); }
+    .wl-star { color: var(--system-gray); font-size: 13px; }
+    .wl-star.fav { color: gold; }
+
+    /* Activity Log */
+    .act-row {
+      display: flex; gap: 8px; align-items: flex-start; padding: 6px 0;
+      border-bottom: 1px dashed rgba(0,0,0,0.1); font-size: 10px;
+    }
+    .act-icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .act-detail { flex: 1; }
+    .act-title { font-size: 10px; }
+    .act-sub { font-size: 9px; color: var(--text-muted); }
+    .act-time { font-size: 9px; color: var(--text-muted); flex-shrink: 0; }
+
+    /* Security */
+    .sec-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);
+    }
+    .sec-label { font-size: 10px; }
+    .sec-sub { font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+    .sec-action {
+      padding: 4px 10px; font-family: 'Share Tech Mono', monospace;
+      font-size: 9px; cursor: pointer; letter-spacing: 1px;
+      background: var(--bg-panel-dark); color: var(--text-dark);
+      border-top: 1px solid #fff; border-left: 1px solid #fff;
+      border-right: 1px solid #555; border-bottom: 1px solid #555;
+    }
+    .sec-action:hover { background: var(--accent-blue); color: #fff; }
+    .badge-on { background: var(--alert-green); color: #fff; border-color: var(--alert-green); }
+    .badge-off { background: var(--alert-red); color: #fff; border-color: var(--alert-red); }
+
+    /* Risk slider */
+    .risk-slider-wrap { margin: 10px 0; }
+    .risk-track {
+      height: 8px; background: linear-gradient(to right, #28A745, #FFC107, #DC3545);
+      border-top: 1px solid #555; border-left: 1px solid #555;
+      border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+      position: relative; cursor: pointer;
+    }
+    .risk-thumb {
+      position: absolute; top: -5px; width: 18px; height: 18px;
+      background: var(--bg-panel);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #555; border-bottom: 2px solid #555;
+      transform: translateX(-50%); cursor: grab;
+    }
+    .risk-labels { display: flex; justify-content: space-between; font-size: 8px; color: var(--text-muted); margin-top: 4px; }
+    .risk-val { font-family: 'VT323', monospace; font-size: 22px; margin-top: 4px; }
+
+    /* Profile form fields */
+    .pf-field {
+      margin-bottom: 10px;
+    }
+    .pf-field label { font-size: 9px; color: var(--text-muted); letter-spacing: 1px; display: block; margin-bottom: 3px; }
+    .pf-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    select.r-input option { background: var(--bg-panel); }
+
+    /* Dark mode adjustments for profile */
+    body.dark-mode .pf-metric { border-color: rgba(255,255,255,0.07); }
+    body.dark-mode .act-row { border-color: rgba(255,255,255,0.07); }
+    body.dark-mode .sec-row { border-color: rgba(255,255,255,0.07); }
+    body.dark-mode .wl-row { border-color: rgba(255,255,255,0.07); }
+    body.dark-mode .wl-row:hover { background: rgba(0,123,255,0.15); }
+    body.dark-mode .auth-tab { background: #1a2030; color: var(--text-muted); }
+    body.dark-mode .auth-tab.active { background: #2a2f3e; border-bottom-color: #2a2f3e; }
+    body.dark-mode .auth-win { background: #2a2f3e; }
+    body.dark-mode .auth-body { background: #2a2f3e; }
+    body.dark-mode .social-btn { background: #1e2330; color: #e0e4ef; }
+    body.dark-mode .wl-tab { background: #1e2330; }
+    body.dark-mode .sec-action { background: #1e2330; color: #e0e4ef; }
+    body.dark-mode .sec-action:hover { background: var(--accent-blue); color: #fff; }
+    body.dark-mode .rules-card { border-color: rgba(0,123,255,0.3); }
+    body.dark-mode .h-table tr:hover td { background: rgba(0,123,255,0.15); }
+    body.dark-mode .auth-page { background: #0a0d14; }
+  </style>
+</head>
+<body>
+
+<!-- ===================== AUTH PAGE ===================== -->
+<div id="pageAuth" class="page active">
+<div class="auth-page">
+  <div class="auth-container">
+    <!-- Coin Animation -->
+    <div class="coin-anim-wrap">
+      <svg class="coin-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="coinGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#FFD700"/>
+            <stop offset="60%" stop-color="#FFA500"/>
+            <stop offset="100%" stop-color="#B8860B"/>
+          </radialGradient>
+          <radialGradient id="coinEdge" cx="50%" cy="50%" r="50%">
+            <stop offset="80%" stop-color="#DAA520"/>
+            <stop offset="100%" stop-color="#8B6914"/>
+          </radialGradient>
+        </defs>
+        <!-- Outer ring -->
+        <circle cx="40" cy="40" r="38" fill="#8B6914"/>
+        <!-- Edge serrations -->
+        <circle cx="40" cy="40" r="36" fill="#DAA520" stroke="#8B6914" stroke-width="0.5"/>
+        <!-- Face -->
+        <circle cx="40" cy="40" r="32" fill="url(#coinGrad)"/>
+        <!-- Inner ring -->
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#B8860B" stroke-width="1"/>
+        <!-- $ symbol -->
+        <text x="40" y="48" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="20" fill="#8B6914" font-weight="bold">$</text>
+        <!-- Shine -->
+        <ellipse cx="30" cy="28" rx="8" ry="4" fill="rgba(255,255,200,0.35)" transform="rotate(-30,30,28)"/>
+      </svg>
+      <div class="coin-logo-text">COIN STOCK MARKET</div>
+      <div class="coin-tagline">SIMULATOR v2.0 — TRADE LIKE A PRO</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">[ SIGN_IN ]</div>
+      <div class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">[ SIGN_UP ]</div>
+    </div>
+
+    <!-- Auth Window -->
+    <div class="auth-win">
+      <div class="auth-win-hdr">
+        <span id="authWinTitle">🔐 LOGIN.EXE</span>
+        <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+      </div>
+      <div class="auth-body">
+
+        <!-- SIGN IN FORM -->
+        <div class="auth-form active" id="formSignIn">
+          <div class="field-group">
+            <div class="field-label">USERNAME / EMAIL</div>
+            <input type="text" class="r-input" style="width:100%;" placeholder="trader@coinmarkt.io" id="siEmail"/>
+          </div>
+          <div class="field-group">
+            <div class="field-label">PASSWORD</div>
+            <input type="password" class="r-input" style="width:100%;" placeholder="••••••••••" id="siPass"/>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:9px;">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" style="accent-color:var(--accent-blue);"/> REMEMBER ME
+            </label>
+            <span class="auth-link">FORGOT PASSWORD?</span>
+          </div>
+          <button class="btn-primary-full" onclick="doLogin()">▶ LOGIN TO TERMINAL</button>
+          <div class="auth-divider">OR</div>
+          <button class="social-btn">🔑 CONTINUE WITH GOOGLE</button>
+          <button class="social-btn">🐙 CONTINUE WITH GITHUB</button>
+          <div class="auth-footer">
+            NO ACCOUNT? <span class="auth-link" onclick="switchAuthTab('signup')">CREATE ONE FREE →</span>
+          </div>
+        </div>
+
+        <!-- SIGN UP FORM -->
+        <div class="auth-form" id="formSignUp">
+          <div class="field-row" style="margin-bottom:14px;">
+            <div>
+              <div class="field-label">FIRST NAME</div>
+              <input type="text" class="r-input" style="width:100%;" placeholder="Ada" id="suFirst"/>
+            </div>
+            <div>
+              <div class="field-label">LAST NAME</div>
+              <input type="text" class="r-input" style="width:100%;" placeholder="Lovelace" id="suLast"/>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">EMAIL ADDRESS</div>
+            <input type="email" class="r-input" style="width:100%;" placeholder="ada@coinmarkt.io" id="suEmail"/>
+          </div>
+          <div class="field-row" style="margin-bottom:14px;">
+            <div>
+              <div class="field-label">PASSWORD</div>
+              <input type="password" class="r-input" style="width:100%;" placeholder="Min. 8 chars" id="suPass"/>
+            </div>
+            <div>
+              <div class="field-label">CONFIRM</div>
+              <input type="password" class="r-input" style="width:100%;" placeholder="••••••••" id="suPassC"/>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div class="field-label">RISK PROFILE</div>
+            <select class="r-input" style="width:100%;" id="suRisk">
+              <option value="conservative">🟢 CONSERVATIVE — Capital Preservation</option>
+              <option value="moderate" selected>🟡 MODERATE — Balanced Growth</option>
+              <option value="aggressive">🔴 AGGRESSIVE — High Risk / High Reward</option>
+            </select>
+          </div>
+          <div style="margin-bottom:14px;font-size:9px;display:flex;align-items:flex-start;gap:6px;">
+            <input type="checkbox" style="accent-color:var(--accent-blue);margin-top:2px;" id="suTerms"/>
+            <label for="suTerms" style="cursor:pointer;color:var(--text-muted);">I AGREE TO THE <span class="auth-link">TERMS OF SERVICE</span> AND <span class="auth-link">PRIVACY POLICY</span></label>
+          </div>
+          <button class="btn-primary-full" onclick="doSignup()">▶ CREATE ACCOUNT</button>
+          <div class="auth-footer" style="margin-top:10px;">
+            HAVE AN ACCOUNT? <span class="auth-link" onclick="switchAuthTab('signin')">← SIGN IN</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- Security notice -->
+    <div style="text-align:center;font-size:8px;color:#555;margin-top:10px;letter-spacing:1px;">
+      🔒 256-BIT SSL ENCRYPTED · SIMULATED DATA ONLY · NO REAL MONEY
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="pageApp" class="page">
+<div class="desktop">
+
+  <!-- TASKBAR -->
+  <div class="taskbar">
+    <div class="tb-logo">COIN STOCK MARKET v2.0</div>
+    <div class="tb-right" style="gap:8px;">
+      <!-- Nav -->
+      <div class="tb-nav">
+        <button class="tb-nav-btn active" id="navMarket" onclick="showAppTab('market')">📈 MARKET</button>
+        <button class="tb-nav-btn" id="navProfile" onclick="showAppTab('profile')">👤 PROFILE</button>
+      </div>
+      <span class="sep">|</span>
+      <span><span class="live-dot"></span>LIVE</span>
+      <span class="sep">|</span>
+      <span style="font-size:10px;">SPEED:</span>
+      <select id="speedSel" class="r-input" style="width:auto;padding:2px 6px;font-size:10px;">
+        <option value="3000">1× SLOW</option>
+        <option value="2000" selected>2× NORMAL</option>
+        <option value="1000">4× FAST</option>
+        <option value="500">8× TURBO</option>
+      </select>
+      <span class="sep">|</span>
+      <!-- Theme Toggle -->
+      <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <span id="themeIcon">☀️</span>
+        <div class="toggle-track" id="themeTrack">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span style="font-size:9px;" id="themeLabel">LIGHT</span>
+      </div>
+      <span class="sep">|</span>
+      <button id="btnReset" class="btn-sell" style="padding:3px 10px;font-size:9px;">↺ RESET</button>
+      <button class="btn-sell" style="padding:3px 10px;font-size:9px;" onclick="doLogout()">⏻ LOGOUT</button>
+    </div>
+    <div class="tb-clock" id="clock">00:00:00</div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack">Loading...</div>
+  </div>
+
+  <!-- MARKET TAB -->
+  <div id="tabMarket" class="page active">
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT COL -->
+    <div class="col">
+      <div class="win" style="flex:1;">
+        <div class="win-hdr">
+          <div class="win-hdr-title">📈 MARKET_WATCH.EXE</div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body" style="padding:5px;">
+          <ul class="s-list" id="stockList"></ul>
+        </div>
+      </div>
+      <div class="win" style="flex:0 0 220px;">
+        <div class="win-hdr">
+          <div class="win-hdr-title">📰 NEWS_FEED.EXE</div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body n-scroll" style="padding:5px;" id="newsFeed"></div>
+      </div>
+    </div>
+
+    <!-- CENTER COL -->
+    <div class="col">
+      <div class="win" style="flex:1;">
+        <div class="win-hdr">
+          <div class="win-hdr-title">
+            📊 <span id="hdrSym">NVDA</span> — <span id="hdrName" style="font-size:10px;opacity:0.85;">NVIDIA Corp</span>
+          </div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body" style="display:flex;flex-direction:column;gap:8px;">
+
+          <!-- CHART -->
+          <div class="chart-box">
+            <canvas id="priceChart"></canvas>
+            <div class="chart-label" id="chartLabel">NVDA</div>
+          </div>
+
+          <!-- DETAIL GRID -->
+          <div class="detail-grid">
+            <div class="d-box wide">
+              <div>
+                <div class="d-label">LAST PRICE</div>
+                <div class="d-val big" id="dPrice">$—</div>
+              </div>
+              <div>
+                <div class="d-label">CHANGE</div>
+                <div class="d-val" id="dChange">—</div>
+              </div>
+              <div style="margin-left:auto;text-align:right;">
+                <div class="d-label">CASH AVAILABLE</div>
+                <div class="d-val" id="dCash" style="color:#28A745;">$100,000.00</div>
+              </div>
+            </div>
+            <div class="d-box"><div class="d-label">OPEN</div><div class="d-val" id="dOpen">—</div></div>
+            <div class="d-box"><div class="d-label">VOLUME</div><div class="d-val" id="dVol">—</div></div>
+            <div class="d-box"><div class="d-label">DAY HIGH</div><div class="d-val up" id="dHigh">—</div></div>
+            <div class="d-box"><div class="d-label">DAY LOW</div><div class="d-val dn" id="dLow">—</div></div>
+            <div class="d-box"><div class="d-label">P/E RATIO</div><div class="d-val" id="dPE">—</div></div>
+            <div class="d-box"><div class="d-label">BETA</div><div class="d-val" id="dBeta">—</div></div>
+            <div class="d-box"><div class="d-label">DIVIDEND</div><div class="d-val" id="dDiv">—</div></div>
+            <div class="d-box"><div class="d-label">MKT CAP</div><div class="d-val" id="dCap">—</div></div>
+          </div>
+
+          <!-- TRADE PANEL -->
+          <div class="trade-bar">
+            <div>
+              <div class="trade-label">SYMBOL</div>
+              <div class="r-input" style="background:#0d1117;color:var(--accent-blue);border-color:rgba(0,123,255,0.4);font-size:14px;letter-spacing:2px;" id="tradeSym">NVDA</div>
+            </div>
+            <div>
+              <div class="trade-label">QUANTITY (SHARES)</div>
+              <input type="number" id="tradeQty" class="r-input" placeholder="e.g. 10" min="1" />
+            </div>
+            <div>
+              <div class="trade-label">&nbsp;</div>
+              <button class="btn-buy" id="btnBuy">▲ BUY</button>
+            </div>
+            <div>
+              <div class="trade-label">&nbsp;</div>
+              <button class="btn-sell" id="btnSell">▼ SELL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER LOG -->
+      <div class="win" style="flex:0 0 170px;">
+        <div class="win-hdr">
+          <div class="win-hdr-title">📋 ORDER_LOG.EXE</div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body" style="padding:5px;">
+          <ul class="o-list" id="orderLog"><li class="empty-msg">NO ORDERS YET</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COL -->
+    <div class="col">
+      <div class="win">
+        <div class="win-hdr">
+          <div class="win-hdr-title">💼 PORTFOLIO.EXE</div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body">
+          <div class="port-summary">
+            <div class="port-lbl">TOTAL NET WORTH</div>
+            <div class="port-total" id="portTotal">$100,000.00</div>
+            <div class="port-pnl" id="portPnl">+$0.00 (0.00%)</div>
+            <div class="pbar-wrap">
+              <div class="pbar-cash" id="pbarCash" style="width:100%;"></div>
+              <div class="pbar-inv" id="pbarInv" style="width:0%;"></div>
+            </div>
+            <div class="pbar-leg"><span>■ CASH</span><span>■ INVESTED</span></div>
+          </div>
+          <div style="font-size:9px;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px;">HOLDINGS</div>
+          <table class="h-table">
+            <thead><tr><th>SYM</th><th>QTY</th><th>PRICE</th><th>G/L</th><th>%</th></tr></thead>
+            <tbody id="holdingsBody"><tr><td colspan="5" class="empty-msg">NO HOLDINGS</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="win" style="flex:1;">
+        <div class="win-hdr">
+          <div class="win-hdr-title">📊 STATS_PANEL.EXE</div>
+          <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+        </div>
+        <div class="win-body">
+          <div class="stat-row"><span class="stat-lbl">CASH</span><span id="sCash">$100,000.00</span></div>
+          <div class="stat-row"><span class="stat-lbl">INVESTED</span><span id="sInv">$0.00</span></div>
+          <div class="stat-row"><span class="stat-lbl">TOTAL TRADES</span><span id="sTrades">0</span></div>
+          <div class="stat-row"><span class="stat-lbl">BEST HOLDING</span><span id="sBest" style="color:var(--alert-green);">—</span></div>
+          <div class="stat-row"><span class="stat-lbl">WORST HOLDING</span><span id="sWorst" style="color:var(--alert-red);">—</span></div>
+          <div class="rules-card">
+            <div class="rc-hdr">⚠ RULES_CARD</div>
+            <ul>
+              <li>Start with $100,000 cash</li>
+              <li>Buy/sell at market price</li>
+              <li>News events move prices</li>
+              <li>Maximize net worth to win</li>
+              <li>Monitor your P&L carefully</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-grid -->
+  </div><!-- end tabMarket -->
+
+  <!-- PROFILE TAB -->
+  <div id="tabProfile" class="page profile-page">
+    <div class="profile-grid">
+
+      <!-- LEFT: Avatar + Personal Info + Risk -->
+      <div class="profile-left">
+
+        <!-- Avatar Card -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">👤 USER_PROFILE.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div class="avatar-area">
+              <div class="avatar-ring" onclick="document.getElementById('avatarInput').click()">
+                <div class="avatar-placeholder" id="avatarPlaceholder">👤</div>
+                <img id="avatarImg" src="" style="display:none;"/>
+                <div class="avatar-overlay">UPLOAD<br>PHOTO</div>
+              </div>
+              <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatar(event)"/>
+              <div class="avatar-name" id="displayName">TRADER_ANON</div>
+              <div class="avatar-handle" id="displayHandle">@coinmarkt · Joined 2025</div>
+              <div class="risk-badge" id="riskBadge">MODERATE RISK</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Details -->
+        <div class="win" style="flex:1;">
+          <div class="win-hdr">
+            <div class="win-hdr-title">📋 PERSONAL_INFO.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div class="pf-field">
+              <div class="pf-field-row">
+                <div>
+                  <label>FIRST NAME</label>
+                  <input type="text" class="r-input" style="width:100%;" placeholder="Ada" id="pfFirst"/>
+                </div>
+                <div>
+                  <label>LAST NAME</label>
+                  <input type="text" class="r-input" style="width:100%;" placeholder="Lovelace" id="pfLast"/>
+                </div>
+              </div>
+            </div>
+            <div class="pf-field">
+              <label>AGE</label>
+              <input type="number" class="r-input" style="width:100%;" placeholder="e.g. 28" min="18" max="120" id="pfAge"/>
+            </div>
+            <div class="pf-field">
+              <label>DATE OF BIRTH</label>
+              <input type="date" class="r-input" style="width:100%;" id="pfDob"/>
+            </div>
+            <div class="pf-field">
+              <label>GENDER</label>
+              <select class="r-input" style="width:100%;" id="pfGender">
+                <option value="">SELECT...</option>
+                <option>MALE</option>
+                <option>FEMALE</option>
+                <option>NON-BINARY</option>
+                <option>PREFER NOT TO SAY</option>
+              </select>
+            </div>
+            <div class="pf-field">
+              <label>BIO</label>
+              <textarea class="r-input" style="width:100%;height:56px;resize:none;" placeholder="Retro trader. Long on pixels, short on sleep."></textarea>
+            </div>
+            <button class="btn-primary-full" onclick="saveProfile()">💾 SAVE PROFILE</button>
+          </div>
+        </div>
+
+        <!-- Risk Profile -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">⚡ RISK_PROFILE.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div style="font-size:9px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px;">DRAG TO SET RISK TOLERANCE</div>
+            <div class="risk-slider-wrap">
+              <div class="risk-track" id="riskTrack" onclick="setRisk(event)">
+                <div class="risk-thumb" id="riskThumb" style="left:50%;"></div>
+              </div>
+              <div class="risk-labels"><span>CONSERVATIVE</span><span>MODERATE</span><span>AGGRESSIVE</span></div>
+            </div>
+            <div class="risk-val" id="riskValDisplay" style="color:var(--accent-blue);">MODERATE</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:4px;" id="riskDesc">
+              Balanced approach with diversified portfolio. Aims for steady growth with managed risk.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end profile-left -->
+
+      <!-- RIGHT: Portfolio + Watchlist + Activity + Security -->
+      <div class="profile-right">
+
+        <!-- Portfolio Summary -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">💰 PORTFOLIO_SUMMARY.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;">
+              <!-- Metrics -->
+              <div>
+                <div class="pf-metric">
+                  <div><div class="pf-metric-label">NET ASSET VALUE</div><div style="font-family:'VT323',monospace;font-size:24px;" id="pfNAV">$100,000.00</div></div>
+                </div>
+                <div class="pf-metric">
+                  <div class="pf-metric-label">TOTAL GAIN / LOSS</div>
+                  <div id="pfPNL" style="font-family:'VT323',monospace;font-size:18px;">+$0.00 (0.00%)</div>
+                </div>
+                <div class="pf-metric">
+                  <div class="pf-metric-label">VS S&P 500 INDEX</div>
+                  <div style="font-family:'VT323',monospace;font-size:16px;color:var(--accent-blue);">+2.1% OUTPERFORM</div>
+                </div>
+                <div class="pf-metric">
+                  <div class="pf-metric-label">CASH POSITION</div>
+                  <div style="font-family:'VT323',monospace;font-size:16px;" id="pfCash">$100,000.00</div>
+                </div>
+                <div class="pf-metric">
+                  <div class="pf-metric-label">INVESTED</div>
+                  <div style="font-family:'VT323',monospace;font-size:16px;" id="pfInvested">$0.00</div>
+                </div>
+              </div>
+              <!-- Donut Chart -->
+              <div style="text-align:center;">
+                <div style="font-size:9px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px;">ASSET ALLOCATION</div>
+                <div class="donut-wrap">
+                  <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#0d1117" stroke-width="20"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#007BFF" stroke-width="20" stroke-dasharray="180 134" stroke-dashoffset="25" id="donutCash"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#28A745" stroke-width="20" stroke-dasharray="100 214" stroke-dashoffset="-155" id="donutStocks"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#FFC107" stroke-width="20" stroke-dasharray="54 260" stroke-dashoffset="-255" id="donutCrypto"/>
+                  </svg>
+                  <div class="donut-label-center">
+                    <div style="font-size:10px;color:var(--system-gray);">ALLOC</div>
+                    <div>100%</div>
+                  </div>
+                </div>
+                <div class="donut-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:#007BFF;"></div><span>CASH 57%</span></div>
+                  <div class="legend-item"><div class="legend-dot" style="background:#28A745;"></div><span>STOCKS 31%</span></div>
+                  <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div><span>CRYPTO 12%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Watchlists -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">👁 WATCHLIST_MGMT.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div class="wl-tabs">
+              <div class="wl-tab active">MY_LIST_01</div>
+              <div class="wl-tab">TECH_PLAYS</div>
+              <div class="wl-tab">ENERGY_WL</div>
+              <button style="margin-left:auto;padding:2px 8px;font-size:9px;cursor:pointer;background:var(--bg-panel-dark);border-top:1px solid #fff;border-left:1px solid #fff;border-right:1px solid #555;border-bottom:1px solid #555;font-family:'Share Tech Mono',monospace;color:var(--text-muted);">+ NEW LIST</button>
+            </div>
+            <div style="display:grid;grid-template-columns:60px 1fr 70px 60px 24px;gap:4px;padding:3px 4px;font-size:8px;color:var(--text-muted);letter-spacing:1px;border-bottom:1px solid var(--system-gray);">
+              <div>SYM</div><div>RSI / MA</div><div>PRICE</div><div>CHG%</div><div>★</div>
+            </div>
+            <div id="watchlistRows"></div>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">📋 ACTIVITY_LOG.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body" style="max-height:180px;overflow-y:auto;" id="activityLog">
+            <div class="act-row">
+              <div class="act-icon">🟢</div>
+              <div class="act-detail">
+                <div class="act-title">BUY 10× NVDA @ $875.40</div>
+                <div class="act-sub">Executed at market price · Sim trade</div>
+              </div>
+              <div class="act-time">10:24:11</div>
+            </div>
+            <div class="act-row">
+              <div class="act-icon">🔴</div>
+              <div class="act-detail">
+                <div class="act-title">SELL 5× TSLA @ $248.10</div>
+                <div class="act-sub">+$124.05 gain · Sim trade</div>
+              </div>
+              <div class="act-time">09:57:33</div>
+            </div>
+            <div class="act-row">
+              <div class="act-icon">💰</div>
+              <div class="act-detail">
+                <div class="act-title">DIVIDEND — JPM $1.25/share</div>
+                <div class="act-sub">Quarterly dividend credited</div>
+              </div>
+              <div class="act-time">09:30:00</div>
+            </div>
+            <div class="act-row">
+              <div class="act-icon">🟢</div>
+              <div class="act-detail">
+                <div class="act-title">BUY 20× APPL @ $189.45</div>
+                <div class="act-sub">Executed at market price · Sim trade</div>
+              </div>
+              <div class="act-time">Yesterday</div>
+            </div>
+            <div class="act-row">
+              <div class="act-icon">🏦</div>
+              <div class="act-detail">
+                <div class="act-title">ACCOUNT FUNDED — $100,000.00</div>
+                <div class="act-sub">Simulation balance loaded</div>
+              </div>
+              <div class="act-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="win">
+          <div class="win-hdr">
+            <div class="win-hdr-title">🔐 SECURITY_SETTINGS.EXE</div>
+            <div class="win-ctrls"><button class="wbtn">_</button><button class="wbtn">□</button><button class="wbtn cls">✕</button></div>
+          </div>
+          <div class="win-body">
+            <div class="sec-row">
+              <div>
+                <div class="sec-label">TWO-FACTOR AUTH (2FA)</div>
+                <div class="sec-sub">Authenticator app · Last verified: today</div>
+              </div>
+              <button class="sec-action badge-on" id="btn2FA" onclick="toggle2FA()">ENABLED</button>
+            </div>
+            <div class="sec-row">
+              <div>
+                <div class="sec-label">PASSWORD</div>
+                <div class="sec-sub">Last changed 30 days ago</div>
+              </div>
+              <button class="sec-action" onclick="toast('PASSWORD_CHANGE modal — implement backend','inf','SECURITY')">CHANGE</button>
+            </div>
+            <div class="sec-row">
+              <div>
+                <div class="sec-label">LINKED BANK ACCOUNT</div>
+                <div class="sec-sub" id="bankSub">No account linked</div>
+              </div>
+              <button class="sec-action" id="btnBank" onclick="linkBank()">LINK</button>
+            </div>
+            <div class="sec-row">
+              <div>
+                <div class="sec-label">LOGIN SESSIONS</div>
+                <div class="sec-sub">1 active session · Chrome on Windows</div>
+              </div>
+              <button class="sec-action badge-off" onclick="toast('All other sessions revoked','ok','SECURITY')">REVOKE ALL</button>
+            </div>
+            <div class="sec-row" style="border-bottom:none;">
+              <div>
+                <div class="sec-label">API KEY ACCESS</div>
+                <div class="sec-sub">For algorithmic trading bots</div>
+              </div>
+              <button class="sec-action" onclick="toast('API_KEY_MANAGER — coming in v3.0','inf','SYSTEM')">MANAGE</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end profile-right -->
+    </div>
+  </div><!-- end tabProfile -->
+
+</div><!-- end desktop -->
+</div><!-- end pageApp -->
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- RESET MODAL -->
+<div class="modal-bg" id="modalReset">
+  <div class="modal-win">
+    <div class="win-hdr">
+      <div class="win-hdr-title">⚠ SYSTEM_ALERT.EXE</div>
+      <div class="win-ctrls"><button class="wbtn cls" onclick="document.getElementById('modalReset').classList.remove('show')">✕</button></div>
+    </div>
+    <div class="modal-body">
+      RESET SIMULATION?<br><br>
+      All portfolio data and trade history<br>will be permanently lost.
+      <div class="modal-actions">
+        <button class="btn-sell" id="modalConfirm">CONFIRM RESET</button>
+        <button class="btn-buy" id="modalCancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  MARKET ENGINE
+// ============================================================
+const STOCKS_DEF = {
+  APPL: { name:"Apple Systems",     price:189.45, sector:"Technology" },
+  GOOG: { name:"Alphabet Corp",     price:141.20, sector:"Technology" },
+  TSLA: { name:"Tesla Motors",      price:248.10, sector:"Auto/Energy" },
+  AMZN: { name:"Amazon Inc",        price:178.32, sector:"E-Commerce"  },
+  MSFT: { name:"MicroSoft",         price:415.60, sector:"Technology"  },
+  NFLX: { name:"NetFlix Inc",       price:602.00, sector:"Media"       },
+  META: { name:"Meta Platforms",    price:521.90, sector:"Social"      },
+  NVDA: { name:"NVIDIA Corp",       price:875.40, sector:"Semicon."    },
+  JPM:  { name:"JP Morgan",         price:198.75, sector:"Finance"     },
+  XOM:  { name:"Exxon Mobil",       price:114.30, sector:"Energy"      },
+};
+
+function genHistory(base, n) {
+  let h = [], p = base * (0.87 + Math.random() * 0.08);
+  for (let i = 0; i < n; i++) {
+    p = Math.max(1, p * (1 + (Math.random() - 0.49) * 0.022));
+    h.push(+p.toFixed(2));
+  }
+  h.push(base);
+  return h;
+}
+
+const market = {};
+Object.entries(STOCKS_DEF).forEach(([sym, d]) => {
+  market[sym] = {
+    ...d,
+    open: d.price, high: d.price, low: d.price,
+    change: 0, changePct: 0,
+    volume: Math.floor(Math.random() * 8e6) + 1e6,
+    history: genHistory(d.price, 60),
+    marketCap: +(d.price * (Math.random() * 5 + 0.5) * 1e9).toFixed(0),
+    pe:   +(Math.random() * 40 + 10).toFixed(1),
+    beta: +(Math.random() * 1.5 + 0.5).toFixed(2),
+    dividend: +(Math.random() * 3).toFixed(2),
+  };
+});
+
+function tickMarket() {
+  Object.values(market).forEach(s => {
+    const vol = 0.003 + Math.random() * 0.009;
+    s.price = Math.max(0.5, +(s.price * (1 + (Math.random() - 0.49) * vol)).toFixed(2));
+    s.history.push(s.price);
+    if (s.history.length > 120) s.history.shift();
+    s.high = Math.max(s.high, s.price);
+    s.low  = Math.min(s.low, s.price);
+    s.change    = +(s.price - s.open).toFixed(2);
+    s.changePct = +((s.change / s.open) * 100).toFixed(2);
+    s.volume += Math.floor(Math.random() * 40000);
+  });
+}
+
+// ============================================================
+//  PORTFOLIO CLASS
+// ============================================================
+class Portfolio {
+  constructor(cash = 100000) {
+    this.cash = cash;
+    this.startCash = cash;
+    this.holdings = {};   // sym -> { qty, avgCost }
+    this.orders = [];
+  }
+  buy(sym, qty, price) {
+    const cost = qty * price;
+    if (qty <= 0)    return { ok:false, msg:"INVALID QUANTITY" };
+    if (cost > this.cash) return { ok:false, msg:"INSUFFICIENT FUNDS — NEED $" + cost.toFixed(2) };
+    this.cash -= cost;
+    if (!this.holdings[sym]) this.holdings[sym] = { qty:0, avgCost:0 };
+    const h = this.holdings[sym];
+    h.avgCost = (h.qty * h.avgCost + cost) / (h.qty + qty);
+    h.qty += qty;
+    this.orders.unshift({ type:"BUY", sym, qty, price, time: new Date() });
+    return { ok:true, msg:`BOUGHT ${qty}× ${sym} @ $${price.toFixed(2)}` };
+  }
+  sell(sym, qty, price) {
+    if (qty <= 0) return { ok:false, msg:"INVALID QUANTITY" };
+    if (!this.holdings[sym] || this.holdings[sym].qty < qty)
+      return { ok:false, msg:"INSUFFICIENT HOLDINGS IN " + sym };
+    this.cash += qty * price;
+    this.holdings[sym].qty -= qty;
+    if (this.holdings[sym].qty === 0) delete this.holdings[sym];
+    this.orders.unshift({ type:"SELL", sym, qty, price, time: new Date() });
+    return { ok:true, msg:`SOLD ${qty}× ${sym} @ $${price.toFixed(2)}` };
+  }
+  investedValue() {
+    return Object.entries(this.holdings)
+      .reduce((sum, [sym, h]) => sum + h.qty * (market[sym]?.price || 0), 0);
+  }
+  totalValue()  { return this.cash + this.investedValue(); }
+  pnl()         { return this.totalValue() - this.startCash; }
+  pnlPct()      { return ((this.pnl() / this.startCash) * 100).toFixed(2); }
+}
+
+const portfolio = new Portfolio();
+
+// ============================================================
+//  NEWS ENGINE
+// ============================================================
+const NEWS = [
+  s => [`${s} beats Q3 earnings by 12%`, "up"],
+  s => [`Analyst upgrades ${s} to STRONG BUY`, "up"],
+  s => [`${s} announces $2B share buyback`, "up"],
+  s => [`${s} new product launch exceeds expectations`, "up"],
+  s => [`${s} secures major government contract`, "up"],
+  s => [`${s} reports record-breaking revenue`, "up"],
+  s => [`${s} misses revenue targets by 8%`, "dn"],
+  s => [`CEO of ${s} resigns amid investigation`, "dn"],
+  s => [`${s} faces antitrust probe`, "dn"],
+  s => [`Supply chain disruption hits ${s}`, "dn"],
+  s => [`${s} recalls major product line`, "dn"],
+  s => [`Broader market selloff drags ${s} lower`, "dn"],
+];
+const newsLog = [];
+
+function spawnNews() {
+  const syms = Object.keys(market);
+  const sym = syms[Math.floor(Math.random() * syms.length)];
+  const [headline, impact] = NEWS[Math.floor(Math.random() * NEWS.length)](sym);
+  market[sym].price = Math.max(0.5, +(market[sym].price * (impact === "up" ? 1.012 : 0.989)).toFixed(2));
+  newsLog.unshift({ sym, headline, impact, time: new Date().toLocaleTimeString("en-US",{hour12:false}) });
+  if (newsLog.length > 40) newsLog.pop();
+  renderNews();
+}
+
+// ============================================================
+//  CHART
+// ============================================================
+let chart = null;
+let selSym = "NVDA";
+
+function initChart() {
+  const ctx = document.getElementById("priceChart").getContext("2d");
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: market[selSym].history.map((_,i) => i),
+      datasets: [{
+        data: market[selSym].history,
+        borderColor: "#007BFF",
+        backgroundColor: "rgba(0,123,255,0.07)",
+        borderWidth: 1.5,
+        pointRadius: 0,
+        tension: 0.3,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display:false }, tooltip: {
+        callbacks: { label: ctx => " $" + ctx.parsed.y.toFixed(2) }
+      }},
+      scales: {
+        x: { display:false },
+        y: {
+          position: "right",
+          grid: { color:"rgba(0,123,255,0.1)" },
+          ticks: {
+            color: "#B0B7C4",
+            font: { family:"'Share Tech Mono', monospace", size:10 },
+            callback: v => "$" + v.toFixed(0)
+          }
+        }
+      }
+    }
+  });
+}
+
+function updateChart() {
+  const s = market[selSym];
+  const isUp = s.change >= 0;
+  chart.data.labels = s.history.map((_,i) => i);
+  chart.data.datasets[0].data = s.history;
+  chart.data.datasets[0].borderColor = isUp ? "#28A745" : "#DC3545";
+  chart.data.datasets[0].backgroundColor = isUp ? "rgba(40,167,69,0.07)" : "rgba(220,53,69,0.07)";
+  chart.update("none");
+}
+
+// ============================================================
+//  RENDER FUNCTIONS
+// ============================================================
+function fmtNum(n) { return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtVol(v) { return v >= 1e6 ? (v/1e6).toFixed(2)+"M" : (v/1e3).toFixed(1)+"K"; }
+function fmtCap(v) { return v >= 1e12 ? (v/1e12).toFixed(2)+"T" : v >= 1e9 ? (v/1e9).toFixed(2)+"B" : (v/1e6).toFixed(0)+"M"; }
+
+function renderStockList() {
+  const ul = document.getElementById("stockList");
+  ul.innerHTML = "";
+  Object.entries(market).forEach(([sym, s]) => {
+    const isUp = s.change >= 0;
+    const li = document.createElement("li");
+    li.className = "s-item" + (sym === selSym ? " active" : "");
+    li.innerHTML = `
+      <span class="s-sym">${sym}</span>
+      <div class="s-pricecol">
+        <span class="s-p">$${s.price.toFixed(2)}</span>
+        <span class="s-c ${isUp?"up":"dn"}">${isUp?"▲":"▼"}${Math.abs(s.changePct).toFixed(2)}%</span>
+      </div>
+      <span class="s-name">${s.name}</span>`;
+    li.addEventListener("click", () => selectSym(sym));
+    ul.appendChild(li);
+  });
+}
+
+function updateDetail() {
+  const s = market[selSym];
+  const isUp = s.change >= 0;
+  const cl = isUp ? "up" : "dn";
+  document.getElementById("hdrSym").textContent = selSym;
+  document.getElementById("hdrName").textContent = s.name;
+  document.getElementById("chartLabel").textContent = selSym;
+  document.getElementById("tradeSym").textContent = selSym;
+
+  const set = (id, val, cls="") => {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.className = "d-val " + cls;
+  };
+  set("dPrice",  "$" + s.price.toFixed(2), "big");
+  set("dChange", (isUp?"▲ +":"▼ ") + s.change.toFixed(2) + " (" + Math.abs(s.changePct).toFixed(2) + "%)", cl);
+  set("dOpen",   "$" + s.open.toFixed(2));
+  set("dVol",    fmtVol(s.volume));
+  set("dHigh",   "$" + s.high.toFixed(2), "up");
+  set("dLow",    "$" + s.low.toFixed(2), "dn");
+  set("dPE",     s.pe + "x");
+  set("dBeta",   String(s.beta));
+  set("dDiv",    s.dividend > 0 ? s.dividend + "%" : "N/A");
+  set("dCap",    "$" + fmtCap(s.marketCap));
+  document.getElementById("dCash").textContent = "$" + fmtNum(portfolio.cash);
+}
+
+function updateTicker() {
+  const items = Object.entries(market).map(([sym, s]) => {
+    const isUp = s.change >= 0;
+    return `<span class="t-item"><span class="t-sym">${sym}</span> <span class="t-px">$${s.price.toFixed(2)}</span> <span class="${isUp?"up":"dn"}">${isUp?"▲":"▼"}${Math.abs(s.changePct).toFixed(2)}%</span></span>`;
+  }).join("");
+  document.getElementById("tickerTrack").innerHTML = items + items;
+}
+
+function updatePortfolio() {
+  const total = portfolio.totalValue();
+  const inv   = portfolio.investedValue();
+  const pnl   = portfolio.pnl();
+  const isUp  = pnl >= 0;
+  const pct   = portfolio.pnlPct();
+
+  document.getElementById("portTotal").textContent = "$" + fmtNum(total);
+  const pnlEl = document.getElementById("portPnl");
+  pnlEl.textContent = (isUp ? "▲ +$" : "▼ -$") + Math.abs(pnl).toFixed(2) + " (" + Math.abs(pct) + "%)";
+  pnlEl.className = "port-pnl " + (isUp ? "up" : "dn");
+
+  const cashPct = total > 0 ? (portfolio.cash / total * 100) : 100;
+  const invPct  = total > 0 ? (inv / total * 100) : 0;
+  document.getElementById("pbarCash").style.width = cashPct + "%";
+  document.getElementById("pbarInv").style.width  = invPct + "%";
+
+  // Holdings
+  const tbody = document.getElementById("holdingsBody");
+  tbody.innerHTML = "";
+  const entries = Object.entries(portfolio.holdings);
+  if (entries.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">NO HOLDINGS — BUY STOCKS</td></tr>`;
+  } else {
+    entries.forEach(([sym, h]) => {
+      const cur = market[sym]?.price || 0;
+      const gl  = (cur - h.avgCost) * h.qty;
+      const glp = ((cur - h.avgCost) / h.avgCost * 100).toFixed(2);
+      const cls = gl >= 0 ? "up" : "dn";
+      const tr  = document.createElement("tr");
+      tr.innerHTML = `<td><b>${sym}</b></td><td>${h.qty}</td><td>$${cur.toFixed(2)}</td><td class="${cls}">${gl>=0?"+":"-"}$${Math.abs(gl).toFixed(0)}</td><td class="${cls}">${gl>=0?"▲":"▼"}${Math.abs(glp)}%</td>`;
+      tr.addEventListener("click", () => selectSym(sym));
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Stats
+  document.getElementById("sCash").textContent   = "$" + fmtNum(portfolio.cash);
+  document.getElementById("sInv").textContent    = "$" + fmtNum(inv);
+  document.getElementById("sTrades").textContent = portfolio.orders.length;
+
+  // Best / worst
+  let best = "—", worst = "—", bestP = -Infinity, worstP = Infinity;
+  entries.forEach(([sym, h]) => {
+    const cur = market[sym]?.price || 0;
+    const p = (cur - h.avgCost) / h.avgCost * 100;
+    if (p > bestP)  { bestP = p;  best  = sym + " +" + p.toFixed(1) + "%"; }
+    if (p < worstP) { worstP = p; worst = sym + " "  + p.toFixed(1) + "%"; }
+  });
+  document.getElementById("sBest").textContent  = best;
+  document.getElementById("sWorst").textContent = worst;
+}
+
+function renderOrderLog() {
+  const ul = document.getElementById("orderLog");
+  ul.innerHTML = "";
+  if (portfolio.orders.length === 0) {
+    ul.innerHTML = `<li class="empty-msg">NO ORDERS YET</li>`;
+    return;
+  }
+  portfolio.orders.slice(0, 25).forEach(o => {
+    const li = document.createElement("li");
+    li.className = "o-item " + o.type.toLowerCase();
+    li.innerHTML = `<span><b>${o.type}</b> ${o.qty}× ${o.sym} @ $${o.price.toFixed(2)}</span><span class="o-time">${o.time.toLocaleTimeString("en-US",{hour12:false})}</span>`;
+    ul.appendChild(li);
+  });
+}
+
+function renderNews() {
+  const feed = document.getElementById("newsFeed");
+  feed.innerHTML = "";
+  newsLog.slice(0, 15).forEach(n => {
+    const d = document.createElement("div");
+    d.className = "n-item";
+    d.innerHTML = `<span>${n.headline}</span><span class="n-time"><span class="${n.impact}">${n.impact==="up"?"▲":"▼"}</span> ${n.time}</span>`;
+    feed.appendChild(d);
+  });
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(msg, type="inf", title=null) {
+  const TITLES = { ok:"SUCCESS", err:"ERROR", inf:"INFO" };
+  const c = document.getElementById("toasts");
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = `<div class="t-hdr ${type}">${title||TITLES[type]}<span class="t-close">✕</span></div><div class="t-body">${msg}</div>`;
+  t.querySelector(".t-close").onclick = () => t.remove();
+  c.appendChild(t);
+  setTimeout(() => { t.style.transition="opacity 0.4s"; t.style.opacity="0"; setTimeout(()=>t.remove(),400); }, 3500);
+}
+
+// ============================================================
+//  SELECT STOCK
+// ============================================================
+function selectSym(sym) {
+  selSym = sym;
+  renderStockList();
+  updateDetail();
+  updateChart();
+}
+
+// ============================================================
+//  TRADE
+// ============================================================
+function trade(type) {
+  const qty = parseInt(document.getElementById("tradeQty").value);
+  if (!qty || isNaN(qty) || qty <= 0) { toast("ENTER A VALID QUANTITY", "err"); return; }
+  const price = market[selSym].price;
+  const res = type === "BUY" ? portfolio.buy(selSym, qty, price) : portfolio.sell(selSym, qty, price);
+  toast(res.msg, res.ok ? "ok" : "err");
+  if (res.ok) {
+    document.getElementById("tradeQty").value = "";
+    updatePortfolio();
+    renderOrderLog();
+    updateDetail();
+  }
+}
+
+// ============================================================
+//  SIMULATION TICK
+// ============================================================
+let tickHandle;
+function tick() {
+  tickMarket();
+  if (Math.random() < 0.25) spawnNews();
+  renderStockList();
+  updateDetail();
+  updateChart();
+  updateTicker();
+  updatePortfolio();
+  if (document.getElementById('tabProfile') && document.getElementById('tabProfile').classList.contains('active')) {
+    syncProfilePortfolio();
+    renderWatchlist();
+  }
+}
+
+function setSpeed(ms) {
+  clearInterval(tickHandle);
+  tickHandle = setInterval(tick, ms);
+}
+
+// ============================================================
+//  CLOCK
+// ============================================================
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("en-US",{hour12:false});
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener("DOMContentLoaded", () => {
+  initChart();
+  updateTicker();
+  renderStockList();
+  updateDetail();
+  updatePortfolio();
+  renderOrderLog();
+  for (let i = 0; i < 6; i++) spawnNews();
+
+  setSpeed(2000);
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  document.getElementById("btnBuy").addEventListener("click", () => trade("BUY"));
+  document.getElementById("btnSell").addEventListener("click", () => trade("SELL"));
+  document.getElementById("tradeQty").addEventListener("keydown", e => { if(e.key==="Enter") trade("BUY"); });
+
+  document.getElementById("speedSel").addEventListener("change", e => setSpeed(+e.target.value));
+  document.getElementById("btnReset").addEventListener("click", () => document.getElementById("modalReset").classList.add("show"));
+  document.getElementById("modalCancel").addEventListener("click", () => document.getElementById("modalReset").classList.remove("show"));
+  document.getElementById("modalConfirm").addEventListener("click", () => location.reload());
+
+  toast("MARKET_OS LOADED — GOOD LUCK, TRADER.", "inf", "SYSTEM");
+  syncProfilePortfolio();
+  renderWatchlist();
+});
+
+// ============================================================
+//  AUTH / PAGE ROUTING
+// ============================================================
+function switchAuthTab(tab) {
+  document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
+  document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
+  document.getElementById('formSignIn').classList.toggle('active', tab === 'signin');
+  document.getElementById('formSignUp').classList.toggle('active', tab === 'signup');
+  document.getElementById('authWinTitle').textContent = tab === 'signin' ? '🔐 LOGIN.EXE' : '📝 REGISTER.EXE';
+}
+
+function doLogin() {
+  const email = document.getElementById('siEmail').value.trim();
+  const pass  = document.getElementById('siPass').value;
+  if (!email || !pass) { showAuthError('ENTER EMAIL AND PASSWORD'); return; }
+  // Simulate login
+  document.getElementById('pageAuth').classList.remove('active');
+  document.getElementById('pageApp').classList.add('active');
+  document.getElementById('displayName').textContent = email.split('@')[0].toUpperCase();
+  document.getElementById('displayHandle').textContent = '@' + email.split('@')[0].toLowerCase() + ' · Joined 2025';
+  toast('WELCOME BACK, ' + email.split('@')[0].toUpperCase() + '!', 'ok', 'LOGIN');
+}
+
+function doSignup() {
+  const first = document.getElementById('suFirst').value.trim();
+  const last  = document.getElementById('suLast').value.trim();
+  const email = document.getElementById('suEmail').value.trim();
+  const pass  = document.getElementById('suPass').value;
+  const passC = document.getElementById('suPassC').value;
+  const terms = document.getElementById('suTerms').checked;
+  if (!first || !last || !email) { showAuthError('FILL IN ALL REQUIRED FIELDS'); return; }
+  if (pass.length < 8)           { showAuthError('PASSWORD TOO SHORT — MIN 8 CHARS'); return; }
+  if (pass !== passC)            { showAuthError('PASSWORDS DO NOT MATCH'); return; }
+  if (!terms)                    { showAuthError('ACCEPT TERMS TO CONTINUE'); return; }
+  // Simulate signup + auto-login
+  document.getElementById('pageAuth').classList.remove('active');
+  document.getElementById('pageApp').classList.add('active');
+  document.getElementById('displayName').textContent = (first + ' ' + last).toUpperCase();
+  document.getElementById('displayHandle').textContent = '@' + first.toLowerCase() + ' · Joined 2025';
+  document.getElementById('pfFirst').value = first;
+  document.getElementById('pfLast').value  = last;
+  const risk = document.getElementById('suRisk').value;
+  setRiskProfile(risk === 'conservative' ? 15 : risk === 'aggressive' ? 85 : 50);
+  toast('ACCOUNT CREATED! WELCOME, ' + first.toUpperCase() + '!', 'ok', 'REGISTERED');
+}
+
+function doLogout() {
+  document.getElementById('pageApp').classList.remove('active');
+  document.getElementById('pageAuth').classList.add('active');
+}
+
+function showAuthError(msg) {
+  toast(msg, 'err', 'AUTH_ERROR');
+}
+
+// ============================================================
+//  APP TAB ROUTING
+// ============================================================
+function showAppTab(tab) {
+  document.getElementById('tabMarket').classList.toggle('active', tab === 'market');
+  document.getElementById('tabProfile').classList.toggle('active', tab === 'profile');
+  document.getElementById('navMarket').classList.toggle('active', tab === 'market');
+  document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+  if (tab === 'profile') syncProfilePortfolio();
+}
+
+// ============================================================
+//  THEME TOGGLE
+// ============================================================
+let isDark = false;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark-mode', isDark);
+  document.getElementById('themeTrack').classList.toggle('on', isDark);
+  document.getElementById('themeIcon').textContent  = isDark ? '🌙' : '☀️';
+  document.getElementById('themeLabel').textContent = isDark ? 'DARK' : 'LIGHT';
+}
+
+// ============================================================
+//  PROFILE: Avatar Upload
+// ============================================================
+function handleAvatar(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('avatarImg');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('avatarPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ============================================================
+//  PROFILE: Save
+// ============================================================
+function saveProfile() {
+  const first = document.getElementById('pfFirst').value.trim();
+  const last  = document.getElementById('pfLast').value.trim();
+  if (first || last) {
+    document.getElementById('displayName').textContent = (first + ' ' + last).toUpperCase() || 'TRADER_ANON';
+  }
+  toast('PROFILE UPDATED SUCCESSFULLY', 'ok', 'PROFILE');
+}
+
+// ============================================================
+//  PROFILE: Sync portfolio data
+// ============================================================
+function syncProfilePortfolio() {
+  const total = portfolio.totalValue();
+  const pnl   = portfolio.pnl();
+  const isUp  = pnl >= 0;
+  document.getElementById('pfNAV').textContent      = '$' + fmtNum(total);
+  document.getElementById('pfCash').textContent     = '$' + fmtNum(portfolio.cash);
+  document.getElementById('pfInvested').textContent = '$' + fmtNum(portfolio.investedValue());
+  const pnlEl = document.getElementById('pfPNL');
+  pnlEl.textContent = (isUp ? '+$' : '-$') + Math.abs(pnl).toFixed(2) + ' (' + Math.abs(portfolio.pnlPct()) + '%)';
+  pnlEl.style.color = isUp ? 'var(--alert-green)' : 'var(--alert-red)';
+}
+
+// ============================================================
+//  PROFILE: Watchlist
+// ============================================================
+function renderWatchlist() {
+  const container = document.getElementById('watchlistRows');
+  if (!container) return;
+  const syms = ['NVDA','APPL','TSLA','META','GOOG'];
+  container.innerHTML = '';
+  syms.forEach(sym => {
+    const s = market[sym];
+    if (!s) return;
+    const isUp = s.change >= 0;
+    const rsi  = (30 + Math.random() * 40).toFixed(0);
+    const row  = document.createElement('div');
+    row.className = 'wl-row';
+    row.innerHTML = `
+      <div class="wl-sym">${sym}</div>
+      <div class="wl-ind"><span style="color:var(--accent-blue);">RSI ${rsi}</span> · MA+</div>
+      <div>$${s.price.toFixed(2)}</div>
+      <div class="${isUp?'up':'dn'}">${isUp?'▲':'▼'}${Math.abs(s.changePct).toFixed(2)}%</div>
+      <div class="wl-star ${Math.random()>0.5?'fav':''}">★</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// ============================================================
+//  PROFILE: Risk Slider
+// ============================================================
+const RISK_LEVELS = [
+  { pct: 15,  label: 'CONSERVATIVE', color: '#28A745', desc: 'Preserves capital. Low volatility, bonds & stable assets preferred.' },
+  { pct: 50,  label: 'MODERATE',     color: '#FFC107', desc: 'Balanced approach with diversified portfolio. Aims for steady growth with managed risk.' },
+  { pct: 85,  label: 'AGGRESSIVE',   color: '#DC3545', desc: 'High risk, high reward. Concentrates in volatile growth stocks and crypto.' },
+];
+
+function setRisk(e) {
+  const track = document.getElementById('riskTrack');
+  const rect  = track.getBoundingClientRect();
+  const pct   = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+  setRiskProfile(pct);
+}
+
+function setRiskProfile(pct) {
+  document.getElementById('riskThumb').style.left = pct + '%';
+  let level = RISK_LEVELS[0];
+  if (pct > 70) level = RISK_LEVELS[2];
+  else if (pct > 35) level = RISK_LEVELS[1];
+  document.getElementById('riskValDisplay').textContent = level.label;
+  document.getElementById('riskValDisplay').style.color = level.color;
+  document.getElementById('riskDesc').textContent = level.desc;
+  document.getElementById('riskBadge').textContent = level.label + ' RISK';
+  document.getElementById('riskBadge').style.borderColor = level.color;
+  document.getElementById('riskBadge').style.color = level.color;
+  document.getElementById('riskBadge').style.background = level.color + '22';
+}
+
+// ============================================================
+//  SECURITY ACTIONS
+// ============================================================
+let twoFAEnabled = true;
+function toggle2FA() {
+  twoFAEnabled = !twoFAEnabled;
+  const btn = document.getElementById('btn2FA');
+  btn.textContent = twoFAEnabled ? 'ENABLED' : 'DISABLED';
+  btn.className   = 'sec-action ' + (twoFAEnabled ? 'badge-on' : 'badge-off');
+  toast('2FA ' + (twoFAEnabled ? 'ENABLED' : 'DISABLED'), twoFAEnabled ? 'ok' : 'err', 'SECURITY');
+}
+
+let bankLinked = false;
+function linkBank() {
+  bankLinked = !bankLinked;
+  document.getElementById('bankSub').textContent = bankLinked ? 'Chase ****4829 — Connected' : 'No account linked';
+  document.getElementById('btnBank').textContent = bankLinked ? 'UNLINK' : 'LINK';
+  toast(bankLinked ? 'BANK ACCOUNT LINKED' : 'BANK ACCOUNT UNLINKED', bankLinked ? 'ok' : 'inf', 'SECURITY');
+}
+</script>
+</body>
+</html>
